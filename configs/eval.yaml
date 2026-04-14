@@ -1,0 +1,30 @@
+data:
+  vitonhd_dir: data/vitonhd
+  dresscode_dir: data/dresscode
+  image_size: 512
+  num_workers: 4
+  batch_size: 4
+
+model:
+  tpgr_checkpoint: outputs/tpgr/checkpoint_80000
+  catvton_checkpoint: cache/models/catvton
+
+evaluation:
+  output_dir: outputs/eval
+  n_samples: 1000              # samples to evaluate
+  compute_fid: true
+  compute_lpips: true
+  compute_ssim: true
+  compute_tps: true            # Texture Preservation Score
+  compute_ca: true             # Color Accuracy
+  run_baselines: true
+
+baselines:
+  - name: catvton_original
+    description: "CatVTON with no color modification"
+  - name: lab_shift_naive
+    description: "Direct LAB a*/b* shift then CatVTON"
+  - name: instruct_pix2pix
+    description: "InstructPix2Pix color edit then CatVTON"
+  - name: ours
+    description: "TPGR + rule-based SUE/CHP + CatVTON"
