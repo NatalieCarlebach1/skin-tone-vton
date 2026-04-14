@@ -224,25 +224,42 @@ def classify_season(skin_lab: np.ndarray) -> str:
     chroma_magnitude = np.sqrt(a**2 + b**2)
     chroma = "bright" if chroma_magnitude > 22 else "muted"
 
-    # Map to season
+    # Map to season — one key per (undertone, value, chroma) triple.
+    # Ambiguous combos (e.g. warm/medium/bright could be warm_spring OR
+    # bright_spring) are resolved by chroma_magnitude below.
     season_map = {
-        ("warm", "light",  "bright"): "light_spring",
-        ("warm", "medium", "bright"): "warm_spring",
-        ("warm", "medium", "bright"): "bright_spring",   # fallback
-        ("cool", "light",  "muted"):  "light_summer",
-        ("cool", "medium", "muted"):  "cool_summer",
-        ("neutral", "medium", "muted"): "soft_summer",
-        ("neutral", "medium", "muted"): "soft_autumn",   # fallback
-        ("warm", "medium", "muted"):  "warm_autumn",
-        ("warm", "dark",   "muted"):  "deep_autumn",
-        ("cool", "dark",   "bright"): "deep_winter",
-        ("cool", "medium", "bright"): "cool_winter",
-        ("cool", "medium", "bright"): "bright_winter",   # fallback
+        ("warm", "light",   "bright"): "light_spring",
+        ("warm", "medium",  "bright"): "warm_spring",
+        ("warm", "medium",  "muted"):  "warm_autumn",
+        ("warm", "dark",    "muted"):  "deep_autumn",
+        ("warm", "dark",    "bright"): "deep_autumn",    # rare; warm+dark → autumn
+        ("warm", "light",   "muted"):  "soft_autumn",
+        ("cool", "light",   "muted"):  "light_summer",
+        ("cool", "medium",  "muted"):  "cool_summer",
+        ("cool", "dark",    "muted"):  "deep_winter",
+        ("cool", "dark",    "bright"): "deep_winter",
+        ("cool", "medium",  "bright"): "cool_winter",
+        ("cool", "light",   "bright"): "bright_spring",  # rare; treated as spring
+        ("neutral", "light",  "muted"):  "soft_summer",
+        ("neutral", "medium", "muted"):  "soft_autumn",
+        ("neutral", "dark",   "muted"):  "deep_autumn",
+        ("neutral", "medium", "bright"): "bright_spring",
+        ("neutral", "light",  "bright"): "light_spring",
+        ("neutral", "dark",   "bright"): "bright_winter",
     }
+
+    # Sub-divide warm_spring vs bright_spring by chroma_magnitude
+    if key == ("warm", "medium", "bright"):
+        return "bright_spring" if chroma_magnitude > 30 else "warm_spring"
+
+    # Sub-divide cool_winter vs bright_winter
+    if key == ("cool", "medium", "bright"):
+        return "bright_winter" if chroma_magnitude > 30 else "cool_winter"
 
     key = (undertone, value, chroma)
     season = season_map.get(key)
 
+    # If already returned above (sub-divided cases), we won't reach here.
     # If no exact match, use nearest heuristic
     if season is None:
         if undertone == "warm" and value == "dark":

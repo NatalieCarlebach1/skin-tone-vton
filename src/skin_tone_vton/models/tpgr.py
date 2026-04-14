@@ -256,5 +256,5 @@ class TPGR(nn.Module):
         torch.save({"state_dict": self.state_dict()}, path)
 
     def load(self, path: str, strict: bool = True):
-        ckpt = torch.load(path, map_location="cpu")
+        ckpt = torch.load(path, map_location="cpu", weights_only=True)
         self.load_state_dict(ckpt["state_dict"], strict=strict)

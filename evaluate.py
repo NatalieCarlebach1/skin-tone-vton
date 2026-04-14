@@ -70,6 +70,8 @@ def run_evaluation(cfg: dict, checkpoint: str = None):
     images_dir = output_dir / "images"
     images_dir.mkdir(exist_ok=True)
 
+    sue = SkinUndertoneEncoder()   # instantiate once, reuse for all samples
+
     results = []
     for i, (person_path, garment_path) in enumerate(tqdm(pairs, desc="Evaluating")):
         person = Image.open(person_path).convert("RGB")
@@ -83,7 +85,6 @@ def run_evaluation(cfg: dict, checkpoint: str = None):
         ca  = compute_ca(result.harmonized_garment, target_lab)
         lps = compute_lps(result.original_garment, result.harmonized_garment)
 
-        sue = SkinUndertoneEncoder()
         profile = sue.encode(person)
         his = compute_his(profile.mean_lab, result.original_garment, result.harmonized_garment)
 

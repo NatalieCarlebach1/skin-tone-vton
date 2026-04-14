@@ -18,7 +18,7 @@ from typing import Dict, Optional
 import torch
 import torch.nn.functional as F
 from torch.optim import AdamW
-from torch.optim.lr_scheduler import CosineAnnealingLR
+from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
 from accelerate import Accelerator
 from tqdm import tqdm
 
@@ -127,10 +127,22 @@ class TPGRTrainer:
             betas=(0.9, 0.999),
             weight_decay=1e-4,
         )
-        self.scheduler = CosineAnnealingLR(
+        warmup_steps = config["training"].get("lr_warmup_steps", 500)
+        warmup = LinearLR(
             self.optimizer,
-            T_max=config["training"]["num_steps"],
+            start_factor=1e-3,
+            end_factor=1.0,
+            total_iters=warmup_steps,
+        )
+        cosine = CosineAnnealingLR(
+            self.optimizer,
+            T_max=config["training"]["num_steps"] - warmup_steps,
             eta_min=1e-6,
+        )
+        self.scheduler = SequentialLR(
+            self.optimizer,
+            schedulers=[warmup, cosine],
+            milestones=[warmup_steps],
         )
 
         # Dataloaders

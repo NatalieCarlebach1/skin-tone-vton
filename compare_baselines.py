@@ -83,12 +83,16 @@ def hsv_shift_baseline_fast(garment: Image.Image, target_lab: np.ndarray) -> Ima
     target_hsv = cv2.cvtColor(target_bgr.reshape(1, 1, 3), cv2.COLOR_BGR2HSV)[0, 0]
     target_h = target_hsv[0]
 
+    # Keep uint8 throughout — cv2 HSV for uint8 uses H in [0,180], S,V in [0,255]
     arr_bgr = cv2.cvtColor(np.array(garment.convert("RGB")), cv2.COLOR_RGB2BGR)
-    hsv = cv2.cvtColor(arr_bgr.astype(np.float32), cv2.COLOR_BGR2HSV)
-    hsv[:, :, 0] = target_h    # replace hue channel
+    hsv = cv2.cvtColor(arr_bgr, cv2.COLOR_BGR2HSV)                 # uint8 HSV
+    # target_h was computed from float32 BGR [0,1] → float32 HSV H in [0,360]
+    # Map it to uint8 range [0, 180]
+    target_h_u8 = int(target_h / 2.0) % 180
+    hsv[:, :, 0] = target_h_u8
     result_bgr = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
-    result_rgb = cv2.cvtColor(result_bgr.astype(np.uint8), cv2.COLOR_BGR2RGB)
-    return Image.fromarray(np.clip(result_rgb, 0, 255).astype(np.uint8))
+    result_rgb = cv2.cvtColor(result_bgr, cv2.COLOR_BGR2RGB)
+    return Image.fromarray(result_rgb)
 
 
 # ── Baseline: LAB shift ───────────────────────────────────────────────────────
