@@ -17,7 +17,7 @@ venv/
 *.conda
 
 # Data & checkpoints (too large for git)
-data/
+/data/
 cache/
 outputs/
 *.pt
