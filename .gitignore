@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environments
+.env
+.venv
+env/
+venv/
+*.conda
+
+# Data & checkpoints (too large for git)
+data/
+cache/
+outputs/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Logs
+*.log
+wandb/
+runs/
+lightning_logs/
+
+# OS
+.DS_Store
+Thumbs.db
